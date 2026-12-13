@@ -1,0 +1,27 @@
+# Build output and tool caches
+.gradle/
+.kotlin/
+build/
+**/build/
+.idea/
+*.iml
+captures/
+.cxx/
+.externalNativeBuild/
+
+# Machine-specific settings (Android SDK path) and anything secret
+local.properties
+*.jks
+*.keystore
+keystore.properties
+secrets.properties
+*.env
+
+# Installers are published as GitHub Releases, not committed
+*.apk
+*.aab
+*.msi
+
+# OS clutter
+Thumbs.db
+.DS_Store

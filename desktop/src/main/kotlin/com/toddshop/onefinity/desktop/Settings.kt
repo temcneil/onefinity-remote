@@ -1,0 +1,65 @@
+package com.toddshop.onefinity.desktop
+
+import com.sun.jna.platform.win32.Crypt32Util
+import java.io.File
+import java.util.Base64
+import java.util.Properties
+
+data class AppSettings(
+    val controllerHost: String = "192.168.86.61",
+    val cameraHost: String = "192.168.86.56",
+    val cameraUser: String = "",
+    val cameraPassword: String = "",
+    /** stream1 = 2K, stream2 = low-res. A PC can usually handle the 2K stream. */
+    val cameraStream: String = "stream1",
+    /** RTSP transport: "tcp" (interleaved) or "udp". */
+    val cameraTransport: String = "tcp",
+    /** Accent colour key (see com.toddshop.onefinity.theme.Accent). */
+    val accent: String = "lavender",
+)
+
+/**
+ * Settings live in %APPDATA%\OnefinityRemote\settings.properties.
+ * The camera password is encrypted with Windows DPAPI (tied to this Windows user), never stored in clear.
+ */
+object SettingsStore {
+    private val dir: File = File(System.getenv("APPDATA") ?: System.getProperty("user.home"), "OnefinityRemote")
+    private val file = File(dir, "settings.properties")
+
+    fun load(): AppSettings {
+        val d = AppSettings()
+        if (!file.exists()) return d
+        val p = Properties().apply { file.inputStream().use { load(it) } }
+        return AppSettings(
+            controllerHost = p.getProperty("controller_host") ?: d.controllerHost,
+            cameraHost = p.getProperty("camera_host") ?: d.cameraHost,
+            cameraUser = p.getProperty("camera_user") ?: d.cameraUser,
+            cameraPassword = p.getProperty("camera_pass_dpapi")?.let(::unprotect) ?: "",
+            cameraStream = p.getProperty("camera_stream") ?: d.cameraStream,
+            cameraTransport = p.getProperty("camera_transport") ?: d.cameraTransport,
+            accent = p.getProperty("accent") ?: d.accent,
+        )
+    }
+
+    fun save(s: AppSettings) {
+        dir.mkdirs()
+        val p = Properties()
+        p["controller_host"] = s.controllerHost.trim()
+        p["camera_host"] = s.cameraHost.trim()
+        p["camera_user"] = s.cameraUser.trim()
+        p["camera_pass_dpapi"] = protect(s.cameraPassword)
+        p["camera_stream"] = s.cameraStream
+        p["camera_transport"] = s.cameraTransport
+        p["accent"] = s.accent
+        file.outputStream().use { p.store(it, "Onefinity Remote settings (camera password is DPAPI-encrypted)") }
+    }
+
+    private fun protect(plain: String): String =
+        Base64.getEncoder().encodeToString(Crypt32Util.cryptProtectData(plain.toByteArray(Charsets.UTF_8)))
+
+    private fun unprotect(stored: String): String? = try {
+        String(Crypt32Util.cryptUnprotectData(Base64.getDecoder().decode(stored)), Charsets.UTF_8)
+    } catch (e: Exception) {
+        null
+    }
+}
