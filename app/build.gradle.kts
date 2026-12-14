@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.plugin.compose")
@@ -19,9 +21,25 @@ android {
         ndk { abiFilters += "arm64-v8a" }
     }
 
+    // Permanent signing key, kept on Todd's PC outside the repo (%USERPROFILE%\.onefinity-signing). Every build Todd
+    // installs must be signed with it, or Android refuses to update over the installed app.
+    val signingProps = Properties().apply {
+        val f = File(System.getProperty("user.home"), ".onefinity-signing/keystore.properties")
+        if (f.exists()) f.inputStream().use { load(it) }
+    }
+    signingConfigs {
+        if (signingProps.getProperty("storeFile") != null) create("todd") {
+            storeFile = File(signingProps.getProperty("storeFile"))
+            storePassword = signingProps.getProperty("storePassword")
+            keyAlias = signingProps.getProperty("keyAlias")
+            keyPassword = signingProps.getProperty("keyPassword")
+        }
+    }
+
     buildTypes {
         release {
             isMinifyEnabled = false
+            signingConfig = signingConfigs.findByName("todd")
         }
     }
 
