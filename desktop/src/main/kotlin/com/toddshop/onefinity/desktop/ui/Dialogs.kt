@@ -228,6 +228,8 @@ fun SettingsDialog(vm: AppModel, current: AppSettings, onDismiss: () -> Unit) {
                 OutlinedButton(onClick = onDismiss, modifier = Modifier.weight(1f)) { Text("Cancel") }
             }
             Spacer(Modifier.padding(4.dp))
+            UpdatesSection(vm)
+
             Text("About", style = MaterialTheme.typography.titleMedium)
             Text("Onefinity Remote for Windows, version ${BuildInfo.VERSION}", style = MaterialTheme.typography.bodyMedium)
         }

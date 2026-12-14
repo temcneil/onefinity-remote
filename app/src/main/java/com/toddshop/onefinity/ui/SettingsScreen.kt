@@ -115,6 +115,8 @@ fun SettingsScreen(current: AppSettings, onSave: (AppSettings) -> Unit) {
             Text("Save")
         }
 
+        com.toddshop.onefinity.update.UpdatesSection()
+
         Text("About", style = MaterialTheme.typography.titleMedium)
         Text("Onefinity Remote version ${com.toddshop.onefinity.BuildConfig.VERSION_NAME} (build ${com.toddshop.onefinity.BuildConfig.VERSION_CODE})",
             style = MaterialTheme.typography.bodyMedium)
