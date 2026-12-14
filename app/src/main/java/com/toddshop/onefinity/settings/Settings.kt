@@ -16,7 +16,7 @@ import javax.crypto.SecretKey
 import javax.crypto.spec.GCMParameterSpec
 
 data class AppSettings(
-    val controllerHost: String = "192.168.86.61",
+    val controllerHost: String = "192.168.86.167",
     val cameraHost: String = "192.168.86.56",
     val cameraUser: String = "",
     val cameraPassword: String = "",
@@ -52,7 +52,8 @@ class SettingsRepository(private val context: Context) {
     val settings: Flow<AppSettings> = context.dataStore.data.map { p ->
         val d = AppSettings()
         AppSettings(
-            controllerHost = p[Keys.controller] ?: d.controllerHost,
+            // The controller moved from .61 to .167 (Dec 2026); carry saved settings over.
+            controllerHost = (p[Keys.controller] ?: d.controllerHost).let { if (it == "192.168.86.61") d.controllerHost else it },
             cameraHost = p[Keys.camera] ?: d.cameraHost,
             cameraUser = p[Keys.user] ?: d.cameraUser,
             cameraPassword = p[Keys.pass]?.let { SecretBox.decrypt(it) } ?: "",
