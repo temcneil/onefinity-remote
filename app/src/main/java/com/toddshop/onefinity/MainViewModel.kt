@@ -27,7 +27,8 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 
     val settings: StateFlow<AppSettings?> = repo.settings.stateIn(viewModelScope, SharingStarted.Eagerly, null)
 
-    private val _video = MutableStateFlow(VideoSource.Controller)
+    // The controller camera is unplugged for now, so the Tapo is the only source.
+    private val _video = MutableStateFlow(VideoSource.Tapo)
     val video = _video.asStateFlow()
     fun toggleVideo() { _video.value = if (_video.value == VideoSource.Controller) VideoSource.Tapo else VideoSource.Controller }
 

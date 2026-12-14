@@ -23,7 +23,7 @@ fun main(args: Array<String>): Unit = runBlocking {
     val w = args.getOrElse(1) { "1920" }.toInt()
     val h = args.getOrElse(2) { "1080" }.toInt()
     val density = args.getOrElse(3) { "1" }.toFloat()
-    val panels = args.getOrElse(4) { "ControllerCam,Toolpath" }.split(',').map { LeftPanel.valueOf(it) }
+    val panels = args.getOrElse(4) { "Tapo,Toolpath" }.split(',').map { LeftPanel.valueOf(it) }
     withContext(Dispatchers.Main) {
         val vm = AppModel()
         val scene = ImageComposeScene(w, h, Density(density)) {

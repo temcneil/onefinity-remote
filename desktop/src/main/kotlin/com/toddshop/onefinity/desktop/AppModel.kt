@@ -26,7 +26,7 @@ class AppModel {
     private val _settings = MutableStateFlow(SettingsStore.load())
     val settings: StateFlow<AppSettings> = _settings.asStateFlow()
 
-    var leftPanel by mutableStateOf(LeftPanel.ControllerCam)
+    var leftPanel by mutableStateOf(LeftPanel.Tapo)
     /** File shown in the 3D view; null = follow the loaded file. */
     var previewFile by mutableStateOf<String?>(null)
 

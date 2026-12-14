@@ -13,8 +13,8 @@ android {
         minSdk = 31
         targetSdk = 36
         // Bump both for every build given to Todd: versionCode = major*10000 + minor*100 + patch.
-        versionCode = 10100
-        versionName = "1.1.0"
+        versionCode = 10200
+        versionName = "1.2.0"
         // Pixel 8 Pro is arm64; keeps the VLC native libraries from bloating the APK.
         ndk { abiFilters += "arm64-v8a" }
     }
