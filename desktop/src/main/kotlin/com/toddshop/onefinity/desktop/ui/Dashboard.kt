@@ -183,9 +183,9 @@ private fun TopBar(vm: AppModel, state: MachineState, status: ConnectionStatus, 
 @Composable
 private fun LeftPanelView(vm: AppModel, state: MachineState, connected: Boolean, settings: com.toddshop.onefinity.desktop.AppSettings, modifier: Modifier) {
     Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        SingleChoiceSegmentedButtonRow(Modifier.width(380.dp)) {
-            // The controller camera is unplugged for now; the Tapo is the only camera.
-            val options = listOf(LeftPanel.Tapo to "Tapo C120", LeftPanel.Toolpath to "3D toolpath")
+        SingleChoiceSegmentedButtonRow(Modifier.width(560.dp)) {
+            // The Tapo is the main view; the controller camera is the alternate.
+            val options = listOf(LeftPanel.Tapo to "Tapo C120", LeftPanel.ControllerCam to "Controller cam", LeftPanel.Toolpath to "3D toolpath")
             options.forEachIndexed { i, (panel, label) ->
                 SegmentedButton(
                     selected = vm.leftPanel == panel, onClick = { vm.leftPanel = panel },

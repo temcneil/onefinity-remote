@@ -136,6 +136,8 @@ fun MonitorLandscape(vm: MainViewModel, state: MachineState, connected: Boolean,
     Row(Modifier.fillMaxSize()) {
         Box(Modifier.weight(1.7f).fillMaxHeight()) {
             VideoPanel(vm, settings, video, Modifier.fillMaxSize())
+            VideoSourceToggle(vm, video, Modifier.align(Alignment.TopStart).padding(8.dp).width(300.dp)
+                .background(Color.Black.copy(alpha = 0.6f), androidx.compose.foundation.shape.RoundedCornerShape(50)))
         }
         Column(
             Modifier.weight(1f).fillMaxHeight().padding(horizontal = 14.dp, vertical = 10.dp),
@@ -207,6 +209,7 @@ fun MonitorScreen(vm: MainViewModel, state: MachineState, connected: Boolean, se
     val programTime by vm.cnc.programTime.collectAsState()
 
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        VideoSourceToggle(vm, video, Modifier.fillMaxWidth())
         VideoPanel(vm, settings, video, Modifier.fillMaxWidth().aspectRatio(16f / 9f))
 
         Card(Modifier.fillMaxWidth()) {

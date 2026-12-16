@@ -19,7 +19,7 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-enum class VideoSource { Controller, Tapo }
+enum class VideoSource { Tapo, Controller }
 
 class MainViewModel(app: Application) : AndroidViewModel(app) {
     private val repo = SettingsRepository(app)
@@ -27,7 +27,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 
     val settings: StateFlow<AppSettings?> = repo.settings.stateIn(viewModelScope, SharingStarted.Eagerly, null)
 
-    // The controller camera is unplugged for now, so the Tapo is the only source.
+    // The Tapo is the main view; the controller camera is the alternate.
     private val _video = MutableStateFlow(VideoSource.Tapo)
     val video = _video.asStateFlow()
     fun toggleVideo() { _video.value = if (_video.value == VideoSource.Controller) VideoSource.Tapo else VideoSource.Controller }
