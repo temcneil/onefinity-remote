@@ -62,6 +62,12 @@ fun SettingsScreen(current: AppSettings, onSave: (AppSettings) -> Unit) {
     var stream by remember(current) { mutableStateOf(current.cameraStream) }
     var transport by remember(current) { mutableStateOf(current.cameraTransport) }
     var accent by remember(current) { mutableStateOf(current.accent) }
+    var alerts by remember(current) { mutableStateOf(current.alerts) }
+    val ctx = androidx.compose.ui.platform.LocalContext.current
+    // Notifications need Android's permission; ask when alerts are switched on.
+    val askNotify = androidx.activity.compose.rememberLauncherForActivityResult(
+        androidx.activity.result.contract.ActivityResultContracts.RequestPermission()
+    ) { granted -> if (!granted) alerts = alerts.copy(enabled = false) }
     var testResult by remember { mutableStateOf<String?>(null) }
     val scope = rememberCoroutineScope()
 
@@ -107,11 +113,21 @@ fun SettingsScreen(current: AppSettings, onSave: (AppSettings) -> Unit) {
         Text("If the camera view keeps freezing, try the other transport.", style = MaterialTheme.typography.bodySmall)
         Text("The password is stored encrypted on this phone only.", style = MaterialTheme.typography.bodySmall)
 
+        Text("Job alerts", style = MaterialTheme.typography.titleMedium)
+        com.toddshop.onefinity.sharedui.AlertPrefsEditor(
+            alerts, "Notify me about jobs",
+            "Keeps watching in the background, with a small \"Watching\" notification, even with the screen off.",
+        ) { p ->
+            if (p.enabled && !alerts.enabled && !com.toddshop.onefinity.alerts.AlertService.canNotify(ctx))
+                askNotify.launch(android.Manifest.permission.POST_NOTIFICATIONS)
+            alerts = p
+        }
+
         Text("Appearance", style = MaterialTheme.typography.titleMedium)
         Text("Accent colour", style = MaterialTheme.typography.labelLarge)
         AccentPicker(accent) { accent = it }
 
-        Button(onClick = { onSave(AppSettings(controller, camera, user, pass, stream, transport, accent)) }, modifier = Modifier.fillMaxWidth()) {
+        Button(onClick = { onSave(AppSettings(controller, camera, user, pass, stream, transport, accent, alerts)) }, modifier = Modifier.fillMaxWidth()) {
             Text("Save")
         }
 

@@ -38,6 +38,14 @@ data class MachineState(
     val selectedTime: Double get() = dbl("selected_time") ?: 0.0
     val line: Int get() = (raw["line"] as? JsonPrimitive)?.intOrNull ?: 0
     val pauseReason: String get() = str("pr") ?: ""
+    /** Number of maintenance tasks due (firmware 3.4+; 0 on older firmware). */
+    val maintDue: Int get() = (raw["maint_due"] as? JsonPrimitive)?.let { it.intOrNull ?: it.doubleOrNull?.toInt() } ?: 0
+
+    /** True if [file] is one of the controller's macros (e.g. a tool-change or surfacing macro). */
+    fun isMacro(file: String): Boolean = listOf("macros_list", "macros").any { k ->
+        (raw[k] as? JsonArray)?.any { (it as? JsonObject)?.get("file_name")?.let { n -> (n as? JsonPrimitive)?.content } == file } == true
+    }
+
     /** Current tool number (state.tool), if the program set one. */
     val tool: Int? get() = (raw["tool"] as? JsonPrimitive)?.intOrNull
     val feedRate: Double get() = dbl("feed") ?: 0.0

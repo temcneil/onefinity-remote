@@ -186,6 +186,7 @@ fun SettingsDialog(vm: AppModel, current: AppSettings, onDismiss: () -> Unit) {
     var stream by remember(current) { mutableStateOf(current.cameraStream) }
     var transport by remember(current) { mutableStateOf(current.cameraTransport) }
     var accent by remember(current) { mutableStateOf(current.accent) }
+    var alerts by remember(current) { mutableStateOf(current.alerts) }
     var testResult by remember { mutableStateOf<String?>(null) }
     val scope = rememberCoroutineScope()
 
@@ -217,13 +218,18 @@ fun SettingsDialog(vm: AppModel, current: AppSettings, onDismiss: () -> Unit) {
             Text("If the camera view keeps freezing, try the other transport.", style = MaterialTheme.typography.bodySmall)
             Text("The password is stored encrypted for your Windows account only.", style = MaterialTheme.typography.bodySmall)
 
+            Text("Job alerts", style = MaterialTheme.typography.titleMedium)
+
+            com.toddshop.onefinity.sharedui.AlertPrefsEditor(alerts, "Notify me about jobs", "Windows notifications while this app is open (it can be minimised).") { alerts = it }
+
+
             Text("Appearance", style = MaterialTheme.typography.titleMedium)
             Text("Accent colour", style = MaterialTheme.typography.labelLarge)
             AccentPicker(accent) { accent = it }
 
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 Button(onClick = {
-                    vm.saveSettings(AppSettings(controller, camera, user, pass, stream, transport, accent)); onDismiss()
+                    vm.saveSettings(AppSettings(controller, camera, user, pass, stream, transport, accent, alerts)); onDismiss()
                 }, modifier = Modifier.weight(1f)) { Text("Save") }
                 OutlinedButton(onClick = onDismiss, modifier = Modifier.weight(1f)) { Text("Cancel") }
             }
@@ -276,5 +282,12 @@ private fun AccentPicker(selected: String, onSelect: (String) -> Unit) {
                 Text(a.label, style = MaterialTheme.typography.labelSmall)
             }
         }
+    }
+}
+/** Job history and maintenance from the controller (firmware 3.3+), inside the main window like Files. */
+@Composable
+fun HistoryDialog(vm: AppModel, maintDue: Int, onDismiss: () -> Unit) {
+    DialogFrame("History and maintenance", DpSize(1000.dp, 820.dp), onDismiss) {
+        com.toddshop.onefinity.sharedui.ShopRecords(vm.cnc, maintDue, Modifier.fillMaxSize().padding(16.dp))
     }
 }

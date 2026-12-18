@@ -4,7 +4,9 @@ import android.content.Context
 import android.security.keystore.KeyGenParameterSpec
 import android.security.keystore.KeyProperties
 import android.util.Base64
+import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import kotlinx.coroutines.flow.Flow
@@ -26,6 +28,8 @@ data class AppSettings(
     val cameraTransport: String = "tcp",
     /** Accent colour key (see com.toddshop.onefinity.theme.Accent). */
     val accent: String = "lavender",
+    /** Job alerts (off until Todd turns them on). */
+    val alerts: com.toddshop.onefinity.alerts.AlertPrefs = com.toddshop.onefinity.alerts.AlertPrefs(),
 ) {
     val rtspUrl: String?
         get() {
@@ -47,6 +51,11 @@ class SettingsRepository(private val context: Context) {
         val stream = stringPreferencesKey("camera_stream")
         val transport = stringPreferencesKey("camera_transport")
         val accent = stringPreferencesKey("accent")
+        val alertsOn = booleanPreferencesKey("alerts_on")
+        val alertFinished = booleanPreferencesKey("alert_finished")
+        val alertPaused = booleanPreferencesKey("alert_paused")
+        val alertErrors = booleanPreferencesKey("alert_errors")
+        val alertLead = intPreferencesKey("alert_lead_min")
     }
 
     val settings: Flow<AppSettings> = context.dataStore.data.map { p ->
@@ -60,6 +69,13 @@ class SettingsRepository(private val context: Context) {
             cameraStream = p[Keys.stream] ?: d.cameraStream,
             cameraTransport = p[Keys.transport] ?: d.cameraTransport,
             accent = p[Keys.accent] ?: d.accent,
+            alerts = com.toddshop.onefinity.alerts.AlertPrefs(
+                enabled = p[Keys.alertsOn] ?: d.alerts.enabled,
+                finished = p[Keys.alertFinished] ?: d.alerts.finished,
+                paused = p[Keys.alertPaused] ?: d.alerts.paused,
+                errors = p[Keys.alertErrors] ?: d.alerts.errors,
+                endingSoonMinutes = p[Keys.alertLead] ?: d.alerts.endingSoonMinutes,
+            ),
         )
     }
 
@@ -72,6 +88,11 @@ class SettingsRepository(private val context: Context) {
             p[Keys.stream] = s.cameraStream
             p[Keys.transport] = s.cameraTransport
             p[Keys.accent] = s.accent
+            p[Keys.alertsOn] = s.alerts.enabled
+            p[Keys.alertFinished] = s.alerts.finished
+            p[Keys.alertPaused] = s.alerts.paused
+            p[Keys.alertErrors] = s.alerts.errors
+            p[Keys.alertLead] = s.alerts.endingSoonMinutes
         }
     }
 }

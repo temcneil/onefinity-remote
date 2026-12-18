@@ -49,7 +49,7 @@ import com.toddshop.onefinity.ui.MonitorScreen
 import com.toddshop.onefinity.ui.SettingsScreen
 
 private enum class Tab(val label: String, val glyph: String) {
-    Monitor("Monitor", "◉"), Control("Control", "✥"), Files("Files", "☰")
+    Monitor("Monitor", "◉"), Control("Control", "✥"), Files("Files", "☰"), History("History", "◷")
 }
 
 class MainActivity : ComponentActivity() {
@@ -80,6 +80,10 @@ class MainActivity : ComponentActivity() {
                 }
                 BackHandler(enabled = showSettings) { showSettings = false }
 
+                // Job alerts run in a background service while they are switched on.
+                val alertsOn = settings?.alerts?.enabled
+                LaunchedEffect(alertsOn) { if (alertsOn != null) com.toddshop.onefinity.alerts.AlertService.sync(this@MainActivity, alertsOn) }
+
                 // A G-code message, tool change or M0/M1 pause pops up on any screen.
                 com.toddshop.onefinity.sharedui.OperatorPauseDialog(
                     state,
@@ -90,7 +94,7 @@ class MainActivity : ComponentActivity() {
                 // Landscape Monitor and Control go full screen: no title bar, no tabs, system bars hidden.
                 val landscape = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
                 val s0 = settings
-                val fullScreen = landscape && !showSettings && s0 != null && tab != Tab.Files
+                val fullScreen = landscape && !showSettings && s0 != null && (tab == Tab.Monitor || tab == Tab.Control)
                 LaunchedEffect(fullScreen) {
                     val ctl = WindowCompat.getInsetsController(window, window.decorView)
                     if (fullScreen) {
@@ -134,7 +138,12 @@ class MainActivity : ComponentActivity() {
                             Tab.entries.forEach { t ->
                                 NavigationBarItem(
                                     selected = tab == t, onClick = { tab = t },
-                                    icon = { Text(t.glyph) }, label = { Text(t.label) },
+                                    icon = {
+                                        if (t == Tab.History && state.maintDue > 0)
+                                            androidx.compose.material3.BadgedBox(badge = { androidx.compose.material3.Badge { Text("${state.maintDue}") } }) { Text(t.glyph) }
+                                        else Text(t.glyph)
+                                    },
+                                    label = { Text(t.label) },
                                 )
                             }
                         }
@@ -149,6 +158,7 @@ class MainActivity : ComponentActivity() {
                             tab == Tab.Monitor -> MonitorScreen(vm, state, connected, s, video)
                             tab == Tab.Control -> ControlScreen(vm, state, connected)
                             tab == Tab.Files -> FilesScreen(vm, state, connected)
+                            tab == Tab.History -> com.toddshop.onefinity.sharedui.ShopRecords(vm.cnc, state.maintDue, Modifier.fillMaxSize().padding(androidx.compose.ui.unit.Dp(12f)))
                         }
                     }
                 }

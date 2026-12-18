@@ -86,16 +86,17 @@ fun Dashboard(vm: AppModel) {
     var pending by remember { mutableStateOf<Pending?>(null) }
     var showFiles by remember { mutableStateOf(false) }
     var showSettings by remember { mutableStateOf(false) }
+    var showHistory by remember { mutableStateOf(false) }
     val snackbar = remember { SnackbarHostState() }
 
     LaunchedEffect(event) {
         event?.let { snackbar.showSnackbar(it); vm.cnc.consumeEvent() }
     }
-    LaunchedEffect(showFiles, showSettings) { vm.modalOpen = showFiles || showSettings }
+    LaunchedEffect(showFiles, showSettings, showHistory) { vm.modalOpen = showFiles || showSettings || showHistory }
 
     Box(Modifier.fillMaxSize()) {
         Column(Modifier.fillMaxSize().padding(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            TopBar(vm, state, status, onFiles = { showFiles = true }, onSettings = { showSettings = true })
+            TopBar(vm, state, status, onFiles = { showFiles = true }, onSettings = { showSettings = true }, onHistory = { showHistory = true })
             Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 LeftPanelView(vm, state, connected, settings, Modifier.weight(1.45f).fillMaxHeight())
                 Column(Modifier.weight(1f).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -139,10 +140,11 @@ fun Dashboard(vm: AppModel) {
 
     if (showFiles) FilesDialog(vm, state, connected, onDismiss = { showFiles = false })
     if (showSettings) SettingsDialog(vm, settings, onDismiss = { showSettings = false })
+    if (showHistory) HistoryDialog(vm, state.maintDue, onDismiss = { showHistory = false })
 }
 
 @Composable
-private fun TopBar(vm: AppModel, state: MachineState, status: ConnectionStatus, onFiles: () -> Unit, onSettings: () -> Unit) {
+private fun TopBar(vm: AppModel, state: MachineState, status: ConnectionStatus, onFiles: () -> Unit, onSettings: () -> Unit, onHistory: () -> Unit) {
     Row(Modifier.fillMaxWidth().height(56.dp), horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically) {
         Text("Onefinity Remote", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
         StatusLine(state, status == ConnectionStatus.Connected)
@@ -171,6 +173,9 @@ private fun TopBar(vm: AppModel, state: MachineState, status: ConnectionStatus, 
             Switch(checked = vm.keyboardJog, onCheckedChange = { on -> vm.keyboardJog = on; if (!on) vm.releaseAllJog() })
         }
         OutlinedButton(onClick = onFiles, modifier = Modifier.height(48.dp)) { Text("Files") }
+        OutlinedButton(onClick = onHistory, modifier = Modifier.height(48.dp)) {
+            Text(if (state.maintDue > 0) "History · ${state.maintDue} due" else "History")
+        }
         OutlinedButton(onClick = onSettings, modifier = Modifier.height(48.dp)) { Text("Settings") }
         OutlinedButton(onClick = { vm.fullScreen = !vm.fullScreen }, modifier = Modifier.height(48.dp)) {
             Text(if (vm.fullScreen) "Exit full screen" else "Full screen")

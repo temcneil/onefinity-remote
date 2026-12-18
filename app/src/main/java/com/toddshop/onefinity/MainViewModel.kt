@@ -22,10 +22,12 @@ import kotlinx.coroutines.withContext
 enum class VideoSource { Tapo, Controller }
 
 class MainViewModel(app: Application) : AndroidViewModel(app) {
-    private val repo = SettingsRepository(app)
-    val cnc = CncClient(viewModelScope)
+    private val shared = app as OnefinityApp
+    private val repo = shared.repo
+    /** App-wide connection (also used by the job-alert service). */
+    val cnc = shared.cnc
 
-    val settings: StateFlow<AppSettings?> = repo.settings.stateIn(viewModelScope, SharingStarted.Eagerly, null)
+    val settings: StateFlow<AppSettings?> = shared.settings
 
     // The Tapo is the main view; the controller camera is the alternate.
     private val _video = MutableStateFlow(VideoSource.Tapo)
@@ -39,15 +41,6 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 
     private val _uploading = MutableStateFlow(false)
     val uploading: StateFlow<Boolean> = _uploading.asStateFlow()
-
-    init {
-        viewModelScope.launch {
-            settings.collect { s -> if (s != null) cnc.connect(s.controllerHost) }
-        }
-        viewModelScope.launch {
-            cnc.state.collect { st -> if (st.raw.isNotEmpty()) cnc.refreshProgramTime(st.selectedFile, st.selectedTime) }
-        }
-    }
 
     fun saveSettings(s: AppSettings) = viewModelScope.launch { repo.save(s) }
 
@@ -74,7 +67,4 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
-    override fun onCleared() {
-        cnc.disconnect()
-    }
 }

@@ -99,8 +99,11 @@ class AppModel {
         }
     }
 
+    private val alerts = DesktopAlerts(this)
+
     init {
         startShuttleLoop()
+        alerts.start()
         scope.launch { settings.collect { cnc.connect(it.controllerHost) } }
         scope.launch {
             cnc.state.collect { st -> if (st.raw.isNotEmpty()) cnc.refreshProgramTime(st.selectedFile, st.selectedTime) }
@@ -130,6 +133,7 @@ class AppModel {
     }
 
     fun close() {
+        alerts.close()
         cnc.stopJogNow()
         cnc.disconnect()
         scope.cancel()

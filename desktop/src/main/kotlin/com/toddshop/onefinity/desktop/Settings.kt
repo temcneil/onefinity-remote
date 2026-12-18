@@ -16,6 +16,8 @@ data class AppSettings(
     val cameraTransport: String = "tcp",
     /** Accent colour key (see com.toddshop.onefinity.theme.Accent). */
     val accent: String = "lavender",
+    /** Job alerts as Windows notifications (off until turned on). */
+    val alerts: com.toddshop.onefinity.alerts.AlertPrefs = com.toddshop.onefinity.alerts.AlertPrefs(),
 )
 
 /**
@@ -39,6 +41,13 @@ object SettingsStore {
             cameraStream = p.getProperty("camera_stream") ?: d.cameraStream,
             cameraTransport = p.getProperty("camera_transport") ?: d.cameraTransport,
             accent = p.getProperty("accent") ?: d.accent,
+            alerts = com.toddshop.onefinity.alerts.AlertPrefs(
+                enabled = p.getProperty("alerts_on")?.toBoolean() ?: d.alerts.enabled,
+                finished = p.getProperty("alert_finished")?.toBoolean() ?: d.alerts.finished,
+                paused = p.getProperty("alert_paused")?.toBoolean() ?: d.alerts.paused,
+                errors = p.getProperty("alert_errors")?.toBoolean() ?: d.alerts.errors,
+                endingSoonMinutes = p.getProperty("alert_lead_min")?.toIntOrNull() ?: d.alerts.endingSoonMinutes,
+            ),
         )
     }
 
@@ -52,6 +61,11 @@ object SettingsStore {
         p["camera_stream"] = s.cameraStream
         p["camera_transport"] = s.cameraTransport
         p["accent"] = s.accent
+        p["alerts_on"] = s.alerts.enabled.toString()
+        p["alert_finished"] = s.alerts.finished.toString()
+        p["alert_paused"] = s.alerts.paused.toString()
+        p["alert_errors"] = s.alerts.errors.toString()
+        p["alert_lead_min"] = s.alerts.endingSoonMinutes.toString()
         file.outputStream().use { p.store(it, "Onefinity Remote settings (camera password is DPAPI-encrypted)") }
     }
 

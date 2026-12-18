@@ -190,6 +190,31 @@ class CncClient(private val scope: CoroutineScope) {
     suspend fun zeroAxis(axis: Char) = put("position/$axis", buildJsonObject { put("position", 0.0) })
     suspend fun ackMessage(id: Int) = put("message/$id/ack")
 
+    // ---------------------------------------------------------------- job history and maintenance (firmware 3.3+)
+
+    private suspend fun getJson(path: String, feature: String): JsonObject = withContext(Dispatchers.IO) {
+        val req = Request.Builder().url("$baseUrl/api/$path").build()
+        http.newCall(req).execute().use { r ->
+            if (r.code == 404) throw FeatureMissing("$feature needs controller firmware 3.3 or later")
+            if (!r.isSuccessful) throw IOException("The controller answered ${r.code}: ${r.body.string().take(120)}")
+            json.parseToJsonElement(r.body.string()).jsonObject
+        }
+    }
+
+    /** Newest first. [filter] is all, finished or stopped; [kind] job, macro or null for both. */
+    suspend fun jobHistory(filter: String = "all", limit: Int = 25, offset: Int = 0, kind: String? = "job"): JobHistoryPage {
+        val q = "history?filter=$filter&limit=$limit&offset=$offset" + (kind?.let { "&kind=$it" } ?: "")
+        return parseHistory(getJson(q, "Job history"))
+    }
+
+    suspend fun maintenance(): MaintSummary = parseMaintenance(getJson("maintenance", "Maintenance"))
+
+    /** Marks a maintenance task done (resets its hours and days). Never moves the machine. */
+    suspend fun maintenanceDone(taskId: Int) = put("maintenance/task/$taskId/done")
+
+    /** Hides a due task for 1, 3 or 7 days without resetting it. */
+    suspend fun maintenanceSnooze(taskId: Int, days: Int) = put("maintenance/task/$taskId/snooze", buildJsonObject { put("days", days) })
+
     /** Send MDI G-code over the websocket, the same way the controller's UI does. */
     fun sendGcode(gcode: String): Boolean {
         val ok = socket?.send(gcode) == true
