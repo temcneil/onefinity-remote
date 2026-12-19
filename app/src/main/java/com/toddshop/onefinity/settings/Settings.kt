@@ -18,8 +18,8 @@ import javax.crypto.SecretKey
 import javax.crypto.spec.GCMParameterSpec
 
 data class AppSettings(
-    val controllerHost: String = "192.168.86.167",
-    val cameraHost: String = "192.168.86.56",
+    val controllerHost: String = "onefinity.local",
+    val cameraHost: String = "",
     val cameraUser: String = "",
     val cameraPassword: String = "",
     /** stream1 = full HD, stream2 = low-res (lighter on Wi-Fi). */
@@ -61,8 +61,7 @@ class SettingsRepository(private val context: Context) {
     val settings: Flow<AppSettings> = context.dataStore.data.map { p ->
         val d = AppSettings()
         AppSettings(
-            // The controller moved from .61 to .167 (Dec 2026); carry saved settings over.
-            controllerHost = (p[Keys.controller] ?: d.controllerHost).let { if (it == "192.168.86.61") d.controllerHost else it },
+            controllerHost = (p[Keys.controller] ?: d.controllerHost),
             cameraHost = p[Keys.camera] ?: d.cameraHost,
             cameraUser = p[Keys.user] ?: d.cameraUser,
             cameraPassword = p[Keys.pass]?.let { SecretBox.decrypt(it) } ?: "",
