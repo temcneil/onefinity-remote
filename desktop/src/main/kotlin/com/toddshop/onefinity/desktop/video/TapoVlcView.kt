@@ -80,32 +80,34 @@ object Vlc {
 }
 
 /**
- * Tapo C120 live view through libVLC, rendered into a Compose image.
+ * Network camera (Tapo C120 or any RTSP camera) live view through libVLC, rendered into a Compose image.
  * Clock synchronisation is off (the camera's RTP timestamps are irregular), and a watchdog reconnects
  * if frames stop arriving for 5 s, as on the phone.
  */
 @Composable
 fun TapoVlcView(settings: AppSettings, modifier: Modifier = Modifier) {
-    if (settings.cameraHost.isBlank()) {
-        Box(modifier, contentAlignment = Alignment.Center) { Text("Set the Tapo camera in Settings", color = Color.White) }
+    // Tapo (address + stream) or any other camera's full RTSP address; both play the same way.
+    val url = com.toddshop.onefinity.camera.CameraSource.url(settings.cameraKind, settings.cameraHost, settings.cameraStream, settings.cameraUrl)
+    if (url == null) {
+        Box(modifier, contentAlignment = Alignment.Center) { Text(com.toddshop.onefinity.camera.CameraSource.notSetUp(settings.cameraKind), color = Color.White) }
         return
     }
     val factory = Vlc.factory
     if (factory == null) {
         Box(modifier, contentAlignment = Alignment.Center) {
-            Text("VLC isn't available, so the Tapo view can't play. Reinstall Onefinity Remote or install VLC.", color = Color.White)
+            Text("VLC isn't available, so the camera view can't play. Reinstall Onefinity Remote or install VLC.", color = Color.White)
         }
         return
     }
 
-    val key = listOf(settings.cameraHost, settings.cameraStream, settings.cameraTransport, settings.cameraUser, settings.cameraPassword)
+    val key = listOf(url, settings.cameraTransport, settings.cameraUser, settings.cameraPassword)
     var attempt by remember(key) { mutableIntStateOf(0) }
-    var status by remember(key) { mutableStateOf<String?>("Connecting to Tapo camera…") }
+    var status by remember(key) { mutableStateOf<String?>("Connecting to the camera…") }
     var frame by remember { mutableStateOf<ImageBitmap?>(null) }
     val lastFrame = remember(key) { AtomicLong(0L) }
 
     fun reconnect(reason: String) {
-        log.info("Tapo (VLC) reconnect #${attempt + 1}: $reason")
+        log.info("Camera (VLC) reconnect #${attempt + 1}: $reason")
         status = "Reconnecting… ($reason)"
         attempt++
     }
@@ -144,18 +146,19 @@ fun TapoVlcView(settings: AppSettings, modifier: Modifier = Modifier) {
         }
         player.videoSurface().set(factory.videoSurfaces().newVideoSurface(formatCallback, renderCallback, true))
         player.events().addMediaPlayerEventListener(object : MediaPlayerEventAdapter() {
-            override fun error(mediaPlayer: MediaPlayer?) { log.warning("VLC error"); status = "Tapo camera: stream error" }
-            override fun finished(mediaPlayer: MediaPlayer?) { log.info("VLC stream ended"); status = "Tapo camera: stream ended" }
+            override fun error(mediaPlayer: MediaPlayer?) { log.warning("VLC error"); status = "Camera: stream error" }
+            override fun finished(mediaPlayer: MediaPlayer?) { log.info("VLC stream ended"); status = "Camera: stream ended" }
         })
         val options = buildList {
             if (settings.cameraTransport != "udp") add(":rtsp-tcp")
-            add(":rtsp-user=${settings.cameraUser}")
-            add(":rtsp-pwd=${settings.cameraPassword}")
+            // Blank means none: a camera may take its login inside the RTSP address instead.
+            if (settings.cameraUser.isNotBlank()) add(":rtsp-user=${settings.cameraUser}")
+            if (settings.cameraPassword.isNotEmpty()) add(":rtsp-pwd=${settings.cameraPassword}")
             add(":network-caching=300")
             add(":live-caching=300")
             add(":no-audio")
         }
-        player.media().play("rtsp://${settings.cameraHost}:554/${settings.cameraStream}", *options.toTypedArray())
+        player.media().play(url, *options.toTypedArray())
         onDispose {
             Thread {
                 try { player.controls().stop(); player.release() } catch (_: Throwable) {}
@@ -171,7 +174,7 @@ fun TapoVlcView(settings: AppSettings, modifier: Modifier = Modifier) {
             val now = System.nanoTime()
             val last = lastFrame.get()
             when {
-                status?.startsWith("Tapo camera:") == true && now - started > 3_000_000_000L -> { reconnect("error"); break }
+                status?.startsWith("Camera:") == true && now - started > 3_000_000_000L -> { reconnect("error"); break }
                 last == 0L && now - started > 15_000_000_000L -> { reconnect("no video"); break }
                 last != 0L && now - last > 5_000_000_000L -> { reconnect("video froze"); break }
             }
@@ -179,7 +182,7 @@ fun TapoVlcView(settings: AppSettings, modifier: Modifier = Modifier) {
     }
 
     Box(modifier, contentAlignment = Alignment.Center) {
-        frame?.let { Image(it, contentDescription = "Tapo camera", Modifier.fillMaxSize(), contentScale = ContentScale.Fit) }
+        frame?.let { Image(it, contentDescription = "Camera", Modifier.fillMaxSize(), contentScale = ContentScale.Fit) }
         status?.let { Text(it, color = Color.White) }
         TextButton(onClick = { reconnect("manual") }, modifier = Modifier.align(Alignment.BottomEnd)) {
             Text("⟳ Reconnect", color = Color.White)

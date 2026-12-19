@@ -33,21 +33,23 @@ import java.util.concurrent.atomic.AtomicLong
 private const val TAG = "OnefinityVideo"
 
 /**
- * Tapo C120 live view using libVLC.
+ * Network camera live view using libVLC: a Tapo C120, or any camera with an RTSP address.
  * ExoPlayer kept pausing, jumping and then holding a frame forever on this camera (its RTP timestamps are irregular,
  * so frames get scheduled in the future). VLC with clock synchronisation off just shows frames as they arrive.
  * A watchdog still reconnects if playback time stops advancing for 5 s.
  */
 @Composable
 fun TapoVlcView(settings: AppSettings, modifier: Modifier = Modifier) {
-    if (settings.cameraHost.isBlank()) {
-        Box(modifier, contentAlignment = Alignment.Center) { Text("Set the Tapo camera in Settings", color = Color.White) }
+    // Tapo (address + stream) or any other camera's full RTSP address; both play the same way.
+    val url = com.toddshop.onefinity.camera.CameraSource.url(settings.cameraKind, settings.cameraHost, settings.cameraStream, settings.cameraUrl)
+    if (url == null) {
+        Box(modifier, contentAlignment = Alignment.Center) { Text(com.toddshop.onefinity.camera.CameraSource.notSetUp(settings.cameraKind), color = Color.White) }
         return
     }
     val context = LocalContext.current
-    val key = listOf(settings.cameraHost, settings.cameraStream, settings.cameraTransport, settings.cameraUser, settings.cameraPassword)
+    val key = listOf(url, settings.cameraTransport, settings.cameraUser, settings.cameraPassword)
     var attempt by remember(key) { mutableIntStateOf(0) }
-    var status by remember(key) { mutableStateOf<String?>("Connecting to Tapo camera…") }
+    var status by remember(key) { mutableStateOf<String?>("Connecting to the camera…") }
     val lastProgress = remember(key) { AtomicLong(0L) }
 
     val libVlc = remember {
@@ -60,10 +62,11 @@ fun TapoVlcView(settings: AppSettings, modifier: Modifier = Modifier) {
     val player = remember(key, attempt) {
         lastProgress.set(0L)
         MediaPlayer(libVlc).apply {
-            val media = Media(libVlc, Uri.parse("rtsp://${settings.cameraHost}:554/${settings.cameraStream}")).apply {
+            val media = Media(libVlc, Uri.parse(url)).apply {
                 if (settings.cameraTransport != "udp") addOption(":rtsp-tcp")
-                addOption(":rtsp-user=${settings.cameraUser}")
-                addOption(":rtsp-pwd=${settings.cameraPassword}")
+                // Blank means none: a camera may take its login inside the RTSP address instead.
+                if (settings.cameraUser.isNotBlank()) addOption(":rtsp-user=${settings.cameraUser}")
+                if (settings.cameraPassword.isNotEmpty()) addOption(":rtsp-pwd=${settings.cameraPassword}")
                 addOption(":network-caching=300")
                 addOption(":live-caching=300")
                 addOption(":no-audio")
@@ -75,15 +78,15 @@ fun TapoVlcView(settings: AppSettings, modifier: Modifier = Modifier) {
                 when (e.type) {
                     MediaPlayer.Event.Vout -> if (e.voutCount > 0) status = null
                     MediaPlayer.Event.TimeChanged, MediaPlayer.Event.PositionChanged -> lastProgress.set(System.nanoTime())
-                    MediaPlayer.Event.EncounteredError -> { Log.w(TAG, "VLC error"); status = "Tapo camera: stream error" }
-                    MediaPlayer.Event.EndReached -> { Log.i(TAG, "VLC stream ended"); status = "Tapo camera: stream ended" }
+                    MediaPlayer.Event.EncounteredError -> { Log.w(TAG, "VLC error"); status = "Camera: stream error" }
+                    MediaPlayer.Event.EndReached -> { Log.i(TAG, "VLC stream ended"); status = "Camera: stream ended" }
                 }
             }
         }
     }
 
     fun reconnect(reason: String) {
-        Log.i(TAG, "Tapo (VLC) reconnect #${attempt + 1}: $reason")
+        Log.i(TAG, "Camera (VLC) reconnect #${attempt + 1}: $reason")
         status = "Reconnecting… ($reason)"
         attempt++
     }
@@ -108,7 +111,7 @@ fun TapoVlcView(settings: AppSettings, modifier: Modifier = Modifier) {
             val now = System.nanoTime()
             val last = lastProgress.get()
             when {
-                status?.startsWith("Tapo camera:") == true && now - started > 3_000_000_000L -> { reconnect("error"); break }
+                status?.startsWith("Camera:") == true && now - started > 3_000_000_000L -> { reconnect("error"); break }
                 last == 0L && now - started > 15_000_000_000L -> { reconnect("no video"); break }
                 last != 0L && now - last > 5_000_000_000L -> { reconnect("video froze"); break }
             }

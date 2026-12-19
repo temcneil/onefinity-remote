@@ -98,14 +98,14 @@ internal fun formatDuration(sec: Double): String {
 }
 
 @Composable
-internal fun VideoSourceToggle(vm: MainViewModel, video: VideoSource, modifier: Modifier = Modifier) {
+internal fun VideoSourceToggle(vm: MainViewModel, video: VideoSource, cameraLabel: String, modifier: Modifier = Modifier) {
     SingleChoiceSegmentedButtonRow(modifier) {
         VideoSource.entries.forEachIndexed { i, src ->
             SegmentedButton(
                 selected = video == src,
                 onClick = { if (video != src) vm.toggleVideo() },
                 shape = SegmentedButtonDefaults.itemShape(i, VideoSource.entries.size),
-            ) { Text(if (src == VideoSource.Controller) "Controller cam" else "Tapo C120") }
+            ) { Text(if (src == VideoSource.Controller) "Controller cam" else cameraLabel) }
         }
     }
 }
@@ -136,7 +136,7 @@ fun MonitorLandscape(vm: MainViewModel, state: MachineState, connected: Boolean,
     Row(Modifier.fillMaxSize()) {
         Box(Modifier.weight(1.7f).fillMaxHeight()) {
             VideoPanel(vm, settings, video, Modifier.fillMaxSize())
-            VideoSourceToggle(vm, video, Modifier.align(Alignment.TopStart).padding(8.dp).width(300.dp)
+            VideoSourceToggle(vm, video, com.toddshop.onefinity.camera.CameraSource.label(settings.cameraKind), Modifier.align(Alignment.TopStart).padding(8.dp).width(300.dp)
                 .background(Color.Black.copy(alpha = 0.6f), androidx.compose.foundation.shape.RoundedCornerShape(50)))
         }
         Column(
@@ -209,7 +209,7 @@ fun MonitorScreen(vm: MainViewModel, state: MachineState, connected: Boolean, se
     val programTime by vm.cnc.programTime.collectAsState()
 
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        VideoSourceToggle(vm, video, Modifier.fillMaxWidth())
+        VideoSourceToggle(vm, video, com.toddshop.onefinity.camera.CameraSource.label(settings.cameraKind), Modifier.fillMaxWidth())
         VideoPanel(vm, settings, video, Modifier.fillMaxWidth().aspectRatio(16f / 9f))
 
         Card(Modifier.fillMaxWidth()) {
