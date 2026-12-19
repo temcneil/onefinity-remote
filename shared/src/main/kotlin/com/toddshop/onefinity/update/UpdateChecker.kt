@@ -15,7 +15,7 @@ import java.io.IOException
 import java.util.concurrent.TimeUnit
 
 /**
- * Updates come from the public repo temcneil/onefinity-remote-releases (the source stays private).
+ * Updates come from the public repo temcneil/onefinity-remote-releases (forks: change `repo` below).
  * Each release is tagged "android-vX.Y.Z" or "windows-vX.Y.Z" with the APK or MSI attached.
  * A release published as a Pre-release is ignored: Todd approves an update by un-ticking Pre-release,
  * the same way the controller firmware works.

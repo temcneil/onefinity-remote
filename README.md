@@ -1,33 +1,84 @@
-# Onefinity Remote
+# Onefinity Remote (Android and Windows)
 
-Monitor and control a Onefinity CNC (Buildbotics-based controller, firmware 1.6.6) from an Android phone or a Windows PC on the same network.
+Monitor and control an **Onefinity X35 / Woodworker** CNC (the Raspberry Pi based Buildbotics-style controller)
+from an Android phone or a Windows PC on the same network. Works with Onefinity's stock firmware 1.6.6 and with
+the community firmware at [onefinity-firmware](https://github.com/temcneil/onefinity-firmware).
 
-- **Android** (`app/`): Monitor, Control and Files tabs, landscape layouts, 3D toolpath preview, Tapo camera view.
-- **Windows** (`desktop/`): one-screen dashboard for 1920×1080, optional keyboard jogging (off by default), full screen for touchscreens.
-- **Shared** (`shared/`): controller client, machine state, toolpath loading, tool names, axis status, accent colours.
+> **Provided as-is. Not supported.** I made these apps for my own machine and I'm sharing them in case they help
+> someone. I don't offer help, take feature requests or promise fixes. You're very welcome to **fork them and
+> make them your own**; see [docs/FORKING.md](docs/FORKING.md).
 
-Both apps show the controller camera and a Tapo C120 camera, jog with step or shuttle modes, probe Z, home and zero axes, load and preview files, and start, pause and stop jobs. Anything that moves the machine asks for confirmation first, and the E-stop has a confirm dialog.
+> **How this was made:** these apps were vibe coded with [Claude Code](https://claude.com/claude-code). I described
+> what I wanted and tested on my own machine, and Claude wrote the code. They work well on my X35, but they
+> haven't had a traditional code review. The handoff notes in this repo (CLAUDE.md, docs/) are there so you or
+> your own AI assistant can pick up where I left off.
 
-Installers are on the [Releases](../../releases) page.
+## What they do
+
+Both apps:
+- Show machine state, the loaded file, position (in the machine's units) and axis Homed / Unhomed / limit badges.
+- Job progress: percent, run time, elapsed, remaining and ETA. Start / Resume, Pause, Stop.
+- Jog with step sizes (0.1, 1, 10, 100 mm) or a shuttle joystick (fast / slow), home all or one axis, zero all or
+  one axis, go to XY or Z origin, Probe Z with a touch plate.
+- Files: list, upload, load, and a 3D preview of the toolpath using the controller's own planned path.
+- Camera view: a Tapo network camera (live RTSP video through libVLC) or the controller's USB camera.
+- G-code pause messages as a pop-up, tool names from the program's comments.
+- Optional job alerts: finished / stopped, waiting for you, errors, and "ending soon".
+- Job history and maintenance reminders (needs the community firmware 3.3 or newer).
+- Settings > Updates checks GitHub for new versions and installs them.
+- Everything that moves the machine asks first. The on-screen E-stop is a *soft* e-stop with a confirm: it is
+  not a substitute for the machine's hardwired E-stop.
+
+**Android** (`app/`): Monitor, Control, Files and History tabs, portrait and landscape layouts. Android 12 or newer,
+64-bit ARM phones only (built for a Pixel 8 Pro).
+
+**Windows** (`desktop/`): one-screen dashboard laid out for 1920x1080, full screen for touchscreen PCs, every
+feature tappable (no keyboard needed), optional keyboard jogging that starts off. Windows 10/11, 64-bit.
+
+## Installing
+
+Installers (APK for Android, MSI for Windows) are attached to the releases in
+[onefinity-remote-releases](https://github.com/temcneil/onefinity-remote-releases/releases). On Android you need to
+allow installing from your browser or file manager. After that, each app can update itself from Settings > Updates.
+
+First run: open Settings and enter the controller's address (its IP, or `onefinity.local`), then Test. For a
+Tapo camera, make a camera account in the Tapo app (Advanced settings > Camera account) and enter its address,
+user and password. The password is stored encrypted on the device (Android Keystore / Windows DPAPI).
+
+## Use at your own risk
+
+This software moves a machine with a spinning cutter. Only tested with one machine (an X35 Woodworker), one
+phone (Pixel 8 Pro) and one Windows PC. Keep a hand near a real E-stop, and air-cut first. No warranty; see
+[LICENSE](LICENSE).
 
 ## Building
 
-Android (needs Android Studio's JDK and the Android SDK; set `sdk.dir` in `local.properties`):
+Android (Android Studio's JDK and the Android SDK; set `sdk.dir` in `local.properties`):
 
 ```powershell
-.\gradlew.bat assembleDebug
+.\gradlew.bat assembleDebug          # debug APK
+.\gradlew.bat assembleRelease        # needs a signing key, see docs/FORKING.md
 ```
 
-Windows (downloads a JDK 21 toolchain; needs VLC installed at `C:\Program Files\VideoLAN\VLC`, which is bundled into the installer):
+Windows (Gradle fetches a JDK 21 toolchain; needs VLC 3 installed at `C:\Program Files\VideoLAN\VLC`, which is
+bundled into the installer):
 
 ```powershell
-.\gradlew.bat -p desktop packageMsi
+.\gradlew.bat -p desktop run         # run it
+.\gradlew.bat -p desktop packageMsi  # build the installer
 ```
 
-## Versions
+## For developers and AI coding assistants
 
-Bump `versionName` / `versionCode` in `app/build.gradle.kts` (code = major×10000 + minor×100 + patch) and `appVersion` in `desktop/build.gradle.kts` for every release. Each app shows its version in Settings → About.
+- [CLAUDE.md](CLAUDE.md) / [AGENTS.md](AGENTS.md): build, versioning, release, testing, and rules.
+- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): how the apps talk to the controller and how the code is split.
+- [docs/DECISIONS.md](docs/DECISIONS.md): why things are the way they are (e.g. VLC for the Tapo stream).
+- [docs/ROADMAP.md](docs/ROADMAP.md): ideas not built yet.
+- [docs/FORKING.md](docs/FORKING.md): what to change for your own fork.
 
-## Settings and secrets
+## License
 
-The controller and camera addresses are entered in each app's Settings. The camera password is never stored in source: the phone encrypts it with the Android Keystore and the Windows app with Windows DPAPI.
+GPL version 3 or later (see [LICENSE](LICENSE)). The Windows app uses vlcj, which is GPLv3, and both apps use
+libVLC (LGPL). The Windows installer bundles VLC's libraries and plugins under their own licenses
+(see [videolan.org](https://www.videolan.org/legal.html)). Onefinity, Buildbotics and Tapo are trademarks of their
+owners; this project is not affiliated with or endorsed by any of them.

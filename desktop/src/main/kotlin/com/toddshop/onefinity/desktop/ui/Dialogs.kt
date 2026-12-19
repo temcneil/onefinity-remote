@@ -194,7 +194,7 @@ fun SettingsDialog(vm: AppModel, current: AppSettings, onDismiss: () -> Unit) {
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text("Onefinity controller", style = MaterialTheme.typography.titleMedium)
             OutlinedTextField(controller, { controller = it; testResult = null }, label = { Text("Controller address") },
-                supportingText = { Text("IP address (192.168.86.167) or network name (onefinity.local)") },
+                supportingText = { Text("IP address (e.g. 192.168.1.50) or network name (onefinity.local)") },
                 singleLine = true, modifier = Modifier.fillMaxWidth())
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 OutlinedButton(onClick = {

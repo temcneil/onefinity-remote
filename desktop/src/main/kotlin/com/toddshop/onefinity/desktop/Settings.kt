@@ -6,8 +6,8 @@ import java.util.Base64
 import java.util.Properties
 
 data class AppSettings(
-    val controllerHost: String = "192.168.86.167",
-    val cameraHost: String = "192.168.86.56",
+    val controllerHost: String = "onefinity.local",
+    val cameraHost: String = "",
     val cameraUser: String = "",
     val cameraPassword: String = "",
     /** stream1 = 2K, stream2 = low-res. A PC can usually handle the 2K stream. */
@@ -33,8 +33,7 @@ object SettingsStore {
         if (!file.exists()) return d
         val p = Properties().apply { file.inputStream().use { load(it) } }
         return AppSettings(
-            // The controller moved from .61 to .167 (Dec 2026); carry saved settings over.
-            controllerHost = (p.getProperty("controller_host") ?: d.controllerHost).let { if (it == "192.168.86.61") d.controllerHost else it },
+            controllerHost = (p.getProperty("controller_host") ?: d.controllerHost),
             cameraHost = p.getProperty("camera_host") ?: d.cameraHost,
             cameraUser = p.getProperty("camera_user") ?: d.cameraUser,
             cameraPassword = p.getProperty("camera_pass_dpapi")?.let(::unprotect) ?: "",
