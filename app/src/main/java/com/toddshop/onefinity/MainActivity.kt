@@ -122,7 +122,7 @@ class MainActivity : ComponentActivity() {
                             title = {
                                 Text(
                                     if (showSettings) "Settings" else when (status) {
-                                        ConnectionStatus.Connected -> "Onefinity X35"
+                                        ConnectionStatus.Connected -> "Onefinity Remote"
                                         ConnectionStatus.Connecting -> "Connecting…"
                                         ConnectionStatus.Disconnected -> "Offline"
                                     }
