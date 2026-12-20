@@ -190,7 +190,7 @@ private fun LeftPanelView(vm: AppModel, state: MachineState, connected: Boolean,
     Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
         SingleChoiceSegmentedButtonRow(Modifier.width(560.dp)) {
             // The Tapo is the main view; the controller camera is the alternate.
-            val options = listOf(LeftPanel.Tapo to "Tapo C120", LeftPanel.ControllerCam to "Controller cam", LeftPanel.Toolpath to "3D toolpath")
+            val options = listOf(LeftPanel.Tapo to com.toddshop.onefinity.camera.CameraSource.label(settings.cameraKind), LeftPanel.ControllerCam to "Controller cam", LeftPanel.Toolpath to "3D toolpath")
             options.forEachIndexed { i, (panel, label) ->
                 SegmentedButton(
                     selected = vm.leftPanel == panel, onClick = { vm.leftPanel = panel },

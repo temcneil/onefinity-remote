@@ -14,6 +14,10 @@ data class AppSettings(
     val cameraStream: String = "stream1",
     /** RTSP transport: "tcp" (interleaved) or "udp". */
     val cameraTransport: String = "tcp",
+    /** Camera type: CameraSource.TAPO (address + stream) or CameraSource.RTSP (full RTSP address in cameraUrl). */
+    val cameraKind: String = com.toddshop.onefinity.camera.CameraSource.TAPO,
+    /** Full RTSP address for any other IP camera, e.g. rtsp://192.168.1.60:554/live. */
+    val cameraUrl: String = "",
     /** Accent colour key (see com.toddshop.onefinity.theme.Accent). */
     val accent: String = "lavender",
     /** Job alerts as Windows notifications (off until turned on). */
@@ -39,6 +43,8 @@ object SettingsStore {
             cameraPassword = p.getProperty("camera_pass_dpapi")?.let(::unprotect) ?: "",
             cameraStream = p.getProperty("camera_stream") ?: d.cameraStream,
             cameraTransport = p.getProperty("camera_transport") ?: d.cameraTransport,
+            cameraKind = p.getProperty("camera_kind") ?: d.cameraKind,
+            cameraUrl = p.getProperty("camera_url") ?: d.cameraUrl,
             accent = p.getProperty("accent") ?: d.accent,
             alerts = com.toddshop.onefinity.alerts.AlertPrefs(
                 enabled = p.getProperty("alerts_on")?.toBoolean() ?: d.alerts.enabled,
@@ -59,6 +65,8 @@ object SettingsStore {
         p["camera_pass_dpapi"] = protect(s.cameraPassword)
         p["camera_stream"] = s.cameraStream
         p["camera_transport"] = s.cameraTransport
+        p["camera_kind"] = s.cameraKind
+        p["camera_url"] = s.cameraUrl.trim()
         p["accent"] = s.accent
         p["alerts_on"] = s.alerts.enabled.toString()
         p["alert_finished"] = s.alerts.finished.toString()

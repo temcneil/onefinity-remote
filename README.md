@@ -21,7 +21,8 @@ Both apps:
 - Jog with step sizes (0.1, 1, 10, 100 mm) or a shuttle joystick (fast / slow), home all or one axis, zero all or
   one axis, go to XY or Z origin, Probe Z with a touch plate.
 - Files: list, upload, load, and a 3D preview of the toolpath using the controller's own planned path.
-- Camera view: a Tapo network camera (live RTSP video through libVLC) or the controller's USB camera.
+- Camera view: live video from a Tapo C120 or any other IP camera with an RTSP address (played by libVLC), or the
+  controller's USB camera.
 - G-code pause messages as a pop-up, tool names from the program's comments.
 - Optional job alerts: finished / stopped, waiting for you, errors, and "ending soon".
 - Job history and maintenance reminders (needs the community firmware 3.3 or newer).
@@ -41,9 +42,11 @@ Installers (APK for Android, MSI for Windows) are attached to the releases in
 [onefinity-remote-releases](https://github.com/temcneil/onefinity-remote-releases/releases). On Android you need to
 allow installing from your browser or file manager. After that, each app can update itself from Settings > Updates.
 
-First run: open Settings and enter the controller's address (its IP, or `onefinity.local`), then Test. For a
-Tapo camera, make a camera account in the Tapo app (Advanced settings > Camera account) and enter its address,
-user and password. The password is stored encrypted on the device (Android Keystore / Windows DPAPI).
+First run: open Settings and enter the controller's address (its IP, or `onefinity.local`), then Test. Under
+Network camera, pick **Tapo C120** or **Other RTSP camera**. For a Tapo, make a camera account in the Tapo app
+(Advanced settings > Camera account) and enter the camera's address, user and password. For any other camera,
+paste its RTSP address (from its manual or app), plus a user and password if it needs them. The password is
+stored encrypted on the device (Android Keystore / Windows DPAPI).
 
 ## Use at your own risk
 
