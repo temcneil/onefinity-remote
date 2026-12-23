@@ -26,12 +26,33 @@ import androidx.compose.foundation.layout.fillMaxSize
 import com.toddshop.onefinity.desktop.ui.Dashboard
 import com.toddshop.onefinity.desktop.video.Vlc
 
-fun main() = application {
+/** Writes any crash to %APPDATA%\OnefinityRemote\crash.log, so a report can include the real error. */
+fun logCrash(where: String, e: Throwable) = runCatching {
+    val dir = java.io.File(System.getenv("APPDATA") ?: System.getProperty("user.home"), "OnefinityRemote").apply { mkdirs() }
+    val f = java.io.File(dir, "crash.log")
+    if (f.length() > 1_000_000) f.delete()
+    f.appendText("\n=== ${java.time.LocalDateTime.now()} $where (version ${BuildInfo.VERSION})\n" + e.stackTraceToString())
+}
+
+@OptIn(androidx.compose.ui.ExperimentalComposeUiApi::class)
+fun main() {
+    Thread.setDefaultUncaughtExceptionHandler { t, e -> logCrash("thread ${t.name}", e) }
+    runApp()
+}
+
+@OptIn(androidx.compose.ui.ExperimentalComposeUiApi::class)
+private fun runApp() = application {
     val vm = remember { AppModel() }
     val windowState = rememberWindowState(placement = WindowPlacement.Maximized, size = DpSize(1600.dp, 900.dp))
     val icon = remember {
         Thread.currentThread().contextClassLoader.getResourceAsStream("icon.png")?.use { BitmapPainter(loadImageBitmap(it)) }
     }
+    androidx.compose.runtime.CompositionLocalProvider(
+        androidx.compose.ui.window.LocalWindowExceptionHandlerFactory provides androidx.compose.ui.window.WindowExceptionHandlerFactory { w ->
+            val fallback = androidx.compose.ui.window.DefaultWindowExceptionHandlerFactory.exceptionHandler(w)
+            androidx.compose.ui.window.WindowExceptionHandler { e -> logCrash("window", e); fallback.onException(e) }
+        },
+    ) {
     Window(
         onCloseRequest = { vm.close(); Vlc.release(); exitApplication() },
         title = "Onefinity Remote",
@@ -68,6 +89,7 @@ fun main() = application {
                 Dashboard(vm)
             }
         }
+    }
     }
 }
 
