@@ -52,7 +52,8 @@ No automated tests. What has worked:
 
 ## Rules
 
-- Everything that moves the machine asks for confirmation. The soft E-stop has a confirm because a phone in a
+- Everything that moves the machine asks for confirmation, except jogging (step buttons, shuttle, keyboard), which
+  moves right away like the controller's own screen. The soft E-stop has a confirm because a phone in a
   pocket is easy to bump; it is not a safety device.
 - Every Windows feature must be usable by touch alone (the shop PC often has no keyboard). Keyboard jogging stays
   behind a toggle that starts off.
