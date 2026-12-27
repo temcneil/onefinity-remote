@@ -24,4 +24,8 @@
 - **Updates from a separate public releases repo** while the source was private. The update check skips
   pre-releases so the owner approves each version on GitHub first, the same flow as the firmware.
 - **The Android signing key lives outside the repo.** Losing or changing it means uninstalling the app to update.
+- **The Windows MSI is patched after packaging** (Windows 1.8.1): `desktop/fix-msi-upgrade.ps1` removes jpackage's
+  `JpFindRelatedProducts` action. For this per-user install it failed (MsiEnumRelatedProducts error 87) and wiped the
+  list of older versions, so each upgrade left old entries in Add/Remove Programs. Never uninstall those by hand:
+  they share the app's files.
 - **Defaults carry no personal data**: controller `onefinity.local`, no camera configured.

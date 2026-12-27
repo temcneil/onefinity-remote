@@ -113,12 +113,26 @@ fun FilesDialog(vm: AppModel, state: MachineState, connected: Boolean, onDismiss
                         // The Windows file picker is a separate window: step out of full screen while it is open.
                         val wasFull = vm.fullScreen
                         if (wasFull) { vm.fullScreen = false; kotlinx.coroutines.delay(350) }
-                        val dlg = FileDialog(vm.window, "Upload G-code to the controller", FileDialog.LOAD)
-                        dlg.setFilenameFilter { _, name -> name.substringAfterLast('.').lowercase() in setOf("nc", "ngc", "gcode", "gc") }
-                        dlg.isVisible = true
-                        val f = dlg.file
+                        // Show the picker as its own AWT event, never inside this click's Compose dispatch: a
+                        // modal dialog opened there runs a nested event loop that redraws Compose mid-event and
+                        // crashes the renderer (the 1.7.0 crash on "Upload from this PC").
+                        val picked = kotlinx.coroutines.suspendCancellableCoroutine<File?> { cont ->
+                            java.awt.EventQueue.invokeLater {
+                                val chosenFile = try {
+                                    val dlg = FileDialog(vm.window, "Upload G-code to the controller", FileDialog.LOAD)
+                                    dlg.file = "*.nc;*.ngc;*.gcode;*.gc" // Windows ignores the filter below; a pattern here filters the list
+                                    dlg.setFilenameFilter { _, name -> name.substringAfterLast('.').lowercase() in setOf("nc", "ngc", "gcode", "gc") }
+                                    dlg.isVisible = true
+                                    dlg.file?.let { File(dlg.directory, it) }
+                                } catch (e: Exception) {
+                                    vm.cnc.notify("Couldn't open the file picker: ${e.message}")
+                                    null
+                                }
+                                if (cont.isActive) cont.resumeWith(Result.success(chosenFile))
+                            }
+                        }
                         if (wasFull) vm.fullScreen = true
-                        if (f != null) vm.upload(File(dlg.directory, f))
+                        if (picked != null) vm.upload(picked)
                     }
                 }, enabled = canChange && !uploading) { Text("Upload from this PC…") }
                 Text("Loaded: ${state.selectedFile.ifEmpty { "none" }}", style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
