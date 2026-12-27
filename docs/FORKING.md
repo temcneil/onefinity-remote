@@ -3,7 +3,7 @@
 1. **Fork on GitHub** and build with the commands in the README.
 2. **Change the app identity** so your builds don't collide with the original: `applicationId` / `namespace` in
    `app/build.gradle.kts`, and `upgradeUuid`, `packageName` and `vendor` in `desktop/build.gradle.kts`.
-3. **Point updates at your own releases repo:** `repo` in `shared/.../update/UpdateChecker.kt`. Make a public repo,
+3. **Point updates at your own repo:** `repo` in `shared/.../update/UpdateChecker.kt`. In your public fork,
    publish releases tagged `android-vX.Y.Z` / `windows-vX.Y.Z` with the APK / MSI attached, as Pre-release first,
    then untick Pre-release to approve. Or remove the Updates screen.
 4. **Make your own Android signing key** (Android Studio > Build > Generate Signed Bundle / APK > create new) and put

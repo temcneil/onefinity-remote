@@ -15,7 +15,8 @@ import java.io.IOException
 import java.util.concurrent.TimeUnit
 
 /**
- * Updates come from the public repo temcneil/onefinity-remote-releases (forks: change `repo` below).
+ * Updates come from this repo's releases, temcneil/onefinity-remote (forks: change `repo` below).
+ * Older tags here (android-v1.1.0, windows-v1.2.1) are older than any install, so they're never offered.
  * Each release is tagged "android-vX.Y.Z" or "windows-vX.Y.Z" with the APK or MSI attached.
  * A release published as a Pre-release is ignored: Todd approves an update by un-ticking Pre-release,
  * the same way the controller firmware works.
@@ -34,7 +35,7 @@ class UpdateChecker(
     private val platform: String,
     private val currentVersion: String,
     private val assetExtension: String,
-    private val repo: String = "temcneil/onefinity-remote-releases",
+    private val repo: String = "temcneil/onefinity-remote",
 ) {
     private val http = OkHttpClient.Builder()
         .connectTimeout(10, TimeUnit.SECONDS)

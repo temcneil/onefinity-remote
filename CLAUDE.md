@@ -35,7 +35,7 @@ The original owner does not maintain this for others. Treat it as a starting poi
 
 - Bump `versionName` and `versionCode` in `app/build.gradle.kts` (code = major*10000 + minor*100 + patch) and
   `appVersion` in `desktop/build.gradle.kts` (MSI needs MAJOR.MINOR.BUILD). Each app shows its version in Settings.
-- Releases are published to a **separate public repo** (`temcneil/onefinity-remote-releases`, set in
+- Releases are published in **this repo** (`temcneil/onefinity-remote`, set in
   `shared/.../update/UpdateChecker.kt`) with tags `android-vX.Y.Z` / `windows-vX.Y.Z` and the APK / MSI attached.
 - Publish as **Pre-release** first. The in-app updater ignores pre-releases; a human approves by unticking
   Pre-release (Release label None). Don't mark releases as approved yourself unless the owner tells you to.

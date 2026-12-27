@@ -21,7 +21,9 @@
   matches what the machine will do (arcs, units, offsets).
 - **One controller connection per app** (Android 1.5.0): alerts, tabs and the foreground service share it, so the
   controller isn't hit with several websockets.
-- **Updates from a separate public releases repo** while the source was private. The update check skips
+- **Updates from this repo's GitHub releases.** Up to Android 1.7.0 / Windows 1.8.1 they came from a separate
+  public repo (temcneil/onefinity-remote-releases) because the source was private. Android 1.7.1 / Windows 1.8.2 were
+  published in both repos so installed copies could move over. The update check skips
   pre-releases so the owner approves each version on GitHub first, the same flow as the firmware.
 - **The Android signing key lives outside the repo.** Losing or changing it means uninstalling the app to update.
 - **The Windows MSI is patched after packaging** (Windows 1.8.1): `desktop/fix-msi-upgrade.ps1` removes jpackage's

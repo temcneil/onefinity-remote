@@ -6,7 +6,7 @@ the community firmware at [onefinity-firmware](https://github.com/temcneil/onefi
 Not for the newer Masso-based Onefinity controllers.
 
 **Download the apps:** the latest APK (Android) and MSI (Windows) are on the
-[releases page](https://github.com/temcneil/onefinity-remote-releases/releases). This repo holds only the source.
+[Releases page](https://github.com/temcneil/onefinity-remote/releases) of this repo.
 
 > **Provided as-is. Not supported.** I made these apps for my own machine and I'm sharing them in case they help
 > someone. I don't offer help, take feature requests or promise fixes. You're very welcome to **fork them and
@@ -43,8 +43,8 @@ feature tappable (no keyboard needed), optional keyboard jogging that starts off
 
 ## Installing
 
-Installers (APK for Android, MSI for Windows) are attached to the releases in
-[onefinity-remote-releases](https://github.com/temcneil/onefinity-remote-releases/releases). On Android you need to
+Installers (APK for Android, MSI for Windows) are attached to this repo's
+[Releases](https://github.com/temcneil/onefinity-remote/releases). On Android you need to
 allow installing from your browser or file manager. After that, each app can update itself from Settings > Updates.
 
 First run: open Settings and enter the controller's address (its IP, or `onefinity.local`), then Test. Under
