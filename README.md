@@ -27,7 +27,8 @@ Both apps:
 - Optional job alerts: finished / stopped, waiting for you, errors, and "ending soon".
 - Job history and maintenance reminders (needs the community firmware 3.3 or newer).
 - Settings > Updates checks GitHub for new versions and installs them.
-- Everything that moves the machine asks first. The on-screen E-stop is a *soft* e-stop with a confirm: it is
+- Start, homing, probing and go to origin ask first. Jog buttons, the shuttle joystick and keyboard jogging move
+  right away, like the controller's own screen. The on-screen E-stop is a *soft* e-stop with a confirm: it is
   not a substitute for the machine's hardwired E-stop.
 
 **Android** (`app/`): Monitor, Control, Files and History tabs, portrait and landscape layouts. Android 12 or newer,
