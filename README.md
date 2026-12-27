@@ -3,6 +3,10 @@
 Monitor and control a **Onefinity X35 / Woodworker** CNC (the Raspberry Pi based Buildbotics-style controller)
 from an Android phone or a Windows PC on the same network. Works with Onefinity's stock firmware 1.6.6 and with
 the community firmware at [onefinity-firmware](https://github.com/temcneil/onefinity-firmware).
+Not for the newer Masso-based Onefinity controllers.
+
+**Download the apps:** the latest APK (Android) and MSI (Windows) are on the
+[releases page](https://github.com/temcneil/onefinity-remote-releases/releases). This repo holds only the source.
 
 > **Provided as-is. Not supported.** I made these apps for my own machine and I'm sharing them in case they help
 > someone. I don't offer help, take feature requests or promise fixes. You're very welcome to **fork them and
