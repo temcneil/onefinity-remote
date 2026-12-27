@@ -7,7 +7,7 @@ plugins {
 }
 
 // Bump for every build given to Todd. Windows installers need MAJOR.MINOR.BUILD.
-val appVersion = "1.8.0"
+val appVersion = "1.8.1"
 
 kotlin {
     jvmToolchain {
@@ -94,6 +94,23 @@ compose.desktop {
 }
 
 tasks.matching { it.name == "prepareAppResources" }.configureEach { dependsOn(copyVlc) }
+
+// jpackage's JpFindRelatedProducts custom action breaks upgrades of this per-user install: its MsiEnumRelatedProducts
+// call fails (error 87) and it then wipes JP_UPGRADABLE_FOUND / MIGRATE, so older versions stay in Add/Remove Programs.
+// fix-msi-upgrade.ps1 removes it from every MSI we build; the build fails if it can't (e.g. a jpackage change).
+val fixMsiScript = file("fix-msi-upgrade.ps1")
+tasks.matching { it.name == "packageMsi" || it.name == "packageReleaseMsi" }.configureEach {
+    doLast {
+        val dir = outputs.files.files.firstOrNull { it.isDirectory } ?: error("No output folder for $name")
+        val msi = dir.walkTopDown().filter { it.extension == "msi" && it.name.contains(appVersion) }.toList()
+            .singleOrNull() ?: error("Expected one $appVersion .msi in $dir")
+        val proc = ProcessBuilder("powershell.exe", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File",
+            fixMsiScript.absolutePath, msi.absolutePath).redirectErrorStream(true).start()
+        val out = proc.inputStream.bufferedReader().readText()
+        logger.lifecycle(out.trim())
+        if (proc.waitFor() != 0) error("fix-msi-upgrade.ps1 failed for $msi")
+    }
+}
 
 // Developer check: render the dashboard off-screen to PNGs (read-only; no window).
 tasks.register<JavaExec>("snapshot") {
