@@ -7,7 +7,7 @@ plugins {
 }
 
 // Bump for every build given to Todd. Windows installers need MAJOR.MINOR.BUILD.
-val appVersion = "1.6.0"
+val appVersion = "1.7.0"
 
 kotlin {
     jvmToolchain {

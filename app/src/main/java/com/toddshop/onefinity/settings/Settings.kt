@@ -26,6 +26,10 @@ data class AppSettings(
     val cameraStream: String = "stream2",
     /** RTSP transport: "tcp" (interleaved) or "udp". */
     val cameraTransport: String = "tcp",
+    /** Camera type: CameraSource.TAPO (address + stream) or CameraSource.RTSP (full RTSP address in cameraUrl). */
+    val cameraKind: String = com.toddshop.onefinity.camera.CameraSource.TAPO,
+    /** Full RTSP address for any other IP camera, e.g. rtsp://192.168.1.60:554/live. */
+    val cameraUrl: String = "",
     /** Accent colour key (see com.toddshop.onefinity.theme.Accent). */
     val accent: String = "lavender",
     /** Job alerts (off until Todd turns them on). */
@@ -50,6 +54,8 @@ class SettingsRepository(private val context: Context) {
         val pass = stringPreferencesKey("camera_pass_enc")
         val stream = stringPreferencesKey("camera_stream")
         val transport = stringPreferencesKey("camera_transport")
+        val kind = stringPreferencesKey("camera_kind")
+        val url = stringPreferencesKey("camera_url")
         val accent = stringPreferencesKey("accent")
         val alertsOn = booleanPreferencesKey("alerts_on")
         val alertFinished = booleanPreferencesKey("alert_finished")
@@ -67,6 +73,8 @@ class SettingsRepository(private val context: Context) {
             cameraPassword = p[Keys.pass]?.let { SecretBox.decrypt(it) } ?: "",
             cameraStream = p[Keys.stream] ?: d.cameraStream,
             cameraTransport = p[Keys.transport] ?: d.cameraTransport,
+            cameraKind = p[Keys.kind] ?: d.cameraKind,
+            cameraUrl = p[Keys.url] ?: d.cameraUrl,
             accent = p[Keys.accent] ?: d.accent,
             alerts = com.toddshop.onefinity.alerts.AlertPrefs(
                 enabled = p[Keys.alertsOn] ?: d.alerts.enabled,
@@ -86,6 +94,8 @@ class SettingsRepository(private val context: Context) {
             p[Keys.pass] = SecretBox.encrypt(s.cameraPassword)
             p[Keys.stream] = s.cameraStream
             p[Keys.transport] = s.cameraTransport
+            p[Keys.kind] = s.cameraKind
+            p[Keys.url] = s.cameraUrl.trim()
             p[Keys.accent] = s.accent
             p[Keys.alertsOn] = s.alerts.enabled
             p[Keys.alertFinished] = s.alerts.finished

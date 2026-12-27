@@ -61,6 +61,8 @@ fun SettingsScreen(current: AppSettings, onSave: (AppSettings) -> Unit) {
     var pass by remember(current) { mutableStateOf(current.cameraPassword) }
     var stream by remember(current) { mutableStateOf(current.cameraStream) }
     var transport by remember(current) { mutableStateOf(current.cameraTransport) }
+    var cameraKind by remember(current) { mutableStateOf(current.cameraKind) }
+    var cameraUrl by remember(current) { mutableStateOf(current.cameraUrl) }
     var accent by remember(current) { mutableStateOf(current.accent) }
     var alerts by remember(current) { mutableStateOf(current.alerts) }
     val ctx = androidx.compose.ui.platform.LocalContext.current
@@ -85,21 +87,37 @@ fun SettingsScreen(current: AppSettings, onSave: (AppSettings) -> Unit) {
             testResult?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
         }
 
-        Text("Tapo C120 camera", style = MaterialTheme.typography.titleMedium)
-        Text("Use the camera account created in the Tapo app (Camera Settings → Advanced → Camera Account), not your TP-Link login.",
-            style = MaterialTheme.typography.bodySmall)
-        OutlinedTextField(camera, { camera = it }, label = { Text("Camera address (IP or network name)") }, singleLine = true,
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri), modifier = Modifier.fillMaxWidth())
+        Text("Network camera", style = MaterialTheme.typography.titleMedium)
+        val kinds = listOf(com.toddshop.onefinity.camera.CameraSource.TAPO to "Tapo C120", com.toddshop.onefinity.camera.CameraSource.RTSP to "Other RTSP camera")
+        SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
+            kinds.forEachIndexed { i, (value, label) ->
+                SegmentedButton(selected = cameraKind == value, onClick = { cameraKind = value },
+                    shape = SegmentedButtonDefaults.itemShape(i, kinds.size)) { Text(label) }
+            }
+        }
+        if (cameraKind == com.toddshop.onefinity.camera.CameraSource.RTSP) {
+            Text("Most IP cameras give an RTSP address in their manual or app, for example rtsp://192.168.1.60:554/live. Leave the username and password blank if the address already includes them.",
+                style = MaterialTheme.typography.bodySmall)
+            OutlinedTextField(cameraUrl, { cameraUrl = it }, label = { Text("RTSP address") }, singleLine = true,
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri), modifier = Modifier.fillMaxWidth())
+        } else {
+            Text("Use the camera account created in the Tapo app (Camera Settings → Advanced → Camera Account), not your TP-Link login.",
+                style = MaterialTheme.typography.bodySmall)
+            OutlinedTextField(camera, { camera = it }, label = { Text("Camera address (IP or network name)") }, singleLine = true,
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri), modifier = Modifier.fillMaxWidth())
+        }
         OutlinedTextField(user, { user = it }, label = { Text("Camera username") }, singleLine = true, modifier = Modifier.fillMaxWidth())
         OutlinedTextField(pass, { pass = it }, label = { Text("Camera password") }, singleLine = true,
             visualTransformation = PasswordVisualTransformation(),
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password), modifier = Modifier.fillMaxWidth())
-        Text("Stream quality", style = MaterialTheme.typography.labelLarge)
-        val options = listOf("stream2" to "Low (smoother)", "stream1" to "High (2K)")
-        SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-            options.forEachIndexed { i, (value, label) ->
-                SegmentedButton(selected = stream == value, onClick = { stream = value },
-                    shape = SegmentedButtonDefaults.itemShape(i, options.size)) { Text(label) }
+        if (cameraKind != com.toddshop.onefinity.camera.CameraSource.RTSP) {
+            Text("Stream quality", style = MaterialTheme.typography.labelLarge)
+            val options = listOf("stream2" to "Low (smoother)", "stream1" to "High (2K)")
+            SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
+                options.forEachIndexed { i, (value, label) ->
+                    SegmentedButton(selected = stream == value, onClick = { stream = value },
+                        shape = SegmentedButtonDefaults.itemShape(i, options.size)) { Text(label) }
+                }
             }
         }
         Text("Stream transport", style = MaterialTheme.typography.labelLarge)
@@ -127,7 +145,7 @@ fun SettingsScreen(current: AppSettings, onSave: (AppSettings) -> Unit) {
         Text("Accent colour", style = MaterialTheme.typography.labelLarge)
         AccentPicker(accent) { accent = it }
 
-        Button(onClick = { onSave(AppSettings(controller, camera, user, pass, stream, transport, accent, alerts)) }, modifier = Modifier.fillMaxWidth()) {
+        Button(onClick = { onSave(AppSettings(controllerHost = controller, cameraHost = camera, cameraUser = user, cameraPassword = pass, cameraStream = stream, cameraTransport = transport, cameraKind = cameraKind, cameraUrl = cameraUrl, accent = accent, alerts = alerts)) }, modifier = Modifier.fillMaxWidth()) {
             Text("Save")
         }
 
