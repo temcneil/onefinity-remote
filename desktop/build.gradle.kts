@@ -118,6 +118,8 @@ tasks.register<JavaExec>("snapshot") {
     classpath = sourceSets["main"].runtimeClasspath
     mainClass.set("com.toddshop.onefinity.desktop.SnapshotKt")
     args = (project.findProperty("snapArgs") as String? ?: "build").split(" ")
+    // -Psnaphost=127.0.0.1:8080: use that controller with default settings, never the saved ones (fake-controller.js).
+    (project.findProperty("snaphost") as String?)?.let { systemProperty("snap.host", it) }
     javaLauncher.set(javaToolchains.launcherFor {
         languageVersion.set(JavaLanguageVersion.of(21))
         vendor.set(JvmVendorSpec.ADOPTIUM)

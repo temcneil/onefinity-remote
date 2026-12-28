@@ -41,6 +41,10 @@ android {
             isMinifyEnabled = false
             signingConfig = signingConfigs.findByName("todd")
         }
+        debug {
+            // Debug builds also run on an x86_64 emulator (README screenshots); release stays arm64-only.
+            ndk { abiFilters += "x86_64" }
+        }
     }
 
     compileOptions {
