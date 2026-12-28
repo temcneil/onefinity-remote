@@ -24,5 +24,25 @@ Leave it running, then in a second terminal render the Windows app:
   the README uses (`windows-dashboard.png`, `windows-files.png`, ...).
 - The camera panels show no video here (there's no camera).
 
-Android screenshots need an emulator with Android 12 or newer, and a debug build that includes x86_64 (the app is
-built for arm64 phones only). Point the app at `10.0.2.2:8080` from the emulator.
+## Android
+
+Debug builds include x86_64 so they run on an emulator (release builds stay arm64-only). The README shots used an
+Android 14 `google_apis` x86_64 image on a Pixel 7 emulator, in dark mode:
+
+```powershell
+sdkmanager "system-images/android-34/google_apis/x86_64"
+avdmanager create avd -n OnefinityShots -k "system-images;android-34;google_apis;x86_64" -d pixel_7
+emulator -avd OnefinityShots
+.\gradlew.bat assembleDebug
+adb -s emulator-5554 install -r app\build\outputs\apk\debug\app-debug.apk
+adb -s emulator-5554 shell cmd uimode night yes
+```
+
+- In the app's Settings set the controller address to `10.0.2.2:8080` (the emulator's name for this PC) and Save.
+  Don't take a Settings screenshot: it would show that address.
+- A tidy status bar: `adb shell settings put global sysui_demo_allowed 1`, then
+  `adb shell am broadcast -a com.android.systemui.demo -e command enter` and the `clock`, `battery`, `network` and
+  `notifications` demo commands.
+- Capture with `adb -s emulator-5554 shell screencap -p /sdcard/s.png` and `adb pull /sdcard/s.png`. Always pass
+  `-s emulator-5554` so a phone plugged in at the same time is never touched.
+- Tapo and the controller camera show no video here.
