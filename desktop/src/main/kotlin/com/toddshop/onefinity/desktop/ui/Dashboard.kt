@@ -77,7 +77,7 @@ private sealed interface Pending {
  *  - Right: job progress with Start/Pause/Stop, position, then jogging, origin, homing, zero and probe.
  */
 @Composable
-fun Dashboard(vm: AppModel) {
+fun Dashboard(vm: AppModel, openPanel: String? = null) {
     val state by vm.cnc.state.collectAsState()
     val status by vm.cnc.status.collectAsState()
     val settings by vm.settings.collectAsState()
@@ -87,6 +87,14 @@ fun Dashboard(vm: AppModel) {
     var showFiles by remember { mutableStateOf(false) }
     var showSettings by remember { mutableStateOf(false) }
     var showHistory by remember { mutableStateOf(false) }
+    // openPanel opens Files, Settings or History once connected (only the screenshot tool uses it).
+    LaunchedEffect(connected) {
+        if (connected) when (openPanel) {
+            "Files" -> showFiles = true
+            "Settings" -> showSettings = true
+            "History" -> showHistory = true
+        }
+    }
     val snackbar = remember { SnackbarHostState() }
 
     LaunchedEffect(event) {

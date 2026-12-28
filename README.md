@@ -8,6 +8,17 @@ Not for the newer Masso-based Onefinity controllers.
 **Download the apps:** the latest APK (Android) and MSI (Windows) are on the
 [Releases page](https://github.com/temcneil/onefinity-remote/releases) of this repo.
 
+## Screenshots
+
+![Windows app: a job running, with the 3D toolpath, progress, position and jog controls](docs/screenshots/windows-dashboard.png)
+
+| Files | Settings | History |
+|---|---|---|
+| ![Files on the controller](docs/screenshots/windows-files.png) | ![Settings](docs/screenshots/windows-settings.png) | ![Job history](docs/screenshots/windows-history.png) |
+
+These are the Windows app, taken with a pretend controller and made-up data (see
+[tools/screenshots](tools/screenshots/README.md)).
+
 > **Provided as-is. Not supported.** I made these apps for my own machine and I'm sharing them in case they help
 > someone. I don't offer help, take feature requests or promise fixes. You're very welcome to **fork them and
 > make them your own**; see [docs/FORKING.md](docs/FORKING.md).

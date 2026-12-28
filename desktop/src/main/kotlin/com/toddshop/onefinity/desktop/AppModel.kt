@@ -19,11 +19,16 @@ import java.io.File
 /** What the big left panel shows. */
 enum class LeftPanel { ControllerCam, Tapo, Toolpath }
 
-class AppModel {
+/**
+ * [demoSettings]: used instead of the saved settings and never saved (screenshots against a fake controller), so a
+ * demo run can't read or change the user's own settings. [connectHost]: the controller actually used, e.g. the fake
+ * controller on 127.0.0.1:8080, while the screen still shows the address from the settings.
+ */
+class AppModel(private val demoSettings: AppSettings? = null, private val connectHost: String? = null) {
     val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
     val cnc = CncClient(scope)
 
-    private val _settings = MutableStateFlow(SettingsStore.load())
+    private val _settings = MutableStateFlow(demoSettings ?: SettingsStore.load())
     val settings: StateFlow<AppSettings> = _settings.asStateFlow()
 
     var leftPanel by mutableStateOf(LeftPanel.Tapo)
@@ -104,13 +109,14 @@ class AppModel {
     init {
         startShuttleLoop()
         alerts.start()
-        scope.launch { settings.collect { cnc.connect(it.controllerHost) } }
+        scope.launch { settings.collect { cnc.connect(connectHost ?: it.controllerHost) } }
         scope.launch {
             cnc.state.collect { st -> if (st.raw.isNotEmpty()) cnc.refreshProgramTime(st.selectedFile, st.selectedTime) }
         }
     }
 
     fun saveSettings(s: AppSettings) {
+        if (demoSettings != null) { _settings.value = s; return }
         SettingsStore.save(s)
         _settings.value = SettingsStore.load()
     }
